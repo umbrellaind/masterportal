@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Umbrella Master Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- PRE-LOGIN LANDING (Live IST Clock + Bengaluru Weather + GPS Unlock + Notices + Health News + Certificate Verification) -->
+  <div id="loginView" class="landing-wrap">
+    <div class="landing-top-strip">
+      <div class="brand-inline">
+        <span class="brand-badge">UMBRELLA</span>
+        <div>
+          <div class="brand-title">Umbrella Healthcare Consultancy</div>
+          <div class="brand-sub">Always and Anywhere With You · Master Operations & Quality Portal</div>
+        </div>
+      </div>
+
+      <div class="live-meta-group">
+        <div class="weather-pill-box">
+          <div class="weather-city" id="loginWeatherCity">📍 Bengaluru (Default)</div>
+          <div class="weather-temp" id="loginWeatherTemp">Loading weather...</div>
+          <button type="button" class="btn-gps-unlock" id="loginGpsBtn" onclick="unlockUserLocation('login')">
+            📍 Share GPS for My City Weather
+          </button>
+        </div>
+
+        <div class="live-clock-box">
+          <div class="clock-time" id="liveClockTime">--:--:--</div>
+          <div class="clock-date" id="liveClockDate">Loading IST...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Notice Ticker -->
+    <div id="loginNoticeStrip" class="notice-strip" style="display:none;"></div>
+
+    <div class="landing-grid">
+      <!-- Login + Certificate Verification -->
+      <div class="card login-card">
+        <h2 style="margin:0 0 4px;">Portal Login</h2>
+        <p class="muted" style="margin:0 0 12px;">Apne 10-digit mobile number aur password se sign in karein.</p>
+
+        <label class="field-lbl">Mobile Number</label>
+        <input id="loginMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-Digit Mobile Number" />
+
+        <label class="field-lbl">Password</label>
+        <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') handleLogin()" />
+
+        <button id="loginBtn" type="button" class="btn-primary" onclick="handleLogin()">Sign In</button>
+        <div id="loginMsg" class="msg-err"></div>
+
+        <hr class="sep" />
+
+        <!-- Quick Training Certificate Verification Box -->
+        <div class="cert-verify-box">
+          <div style="font-weight:700; font-size:14px; color:#1e293b; margin-bottom:4px;">🎓 Verify Training Certificate</div>
+          <p class="muted" style="margin:0 0 8px; font-size:12px;">Bina login kiye kisi bhi Umbrella Training Certificate ID ki jaanch karein</p>
+          <div class="cert-input-row">
+            <input id="verifyCertInput" placeholder="e.g. UMB-TRN-1024" onkeydown="if(event.key==='Enter') verifyPublicCertificate()" />
+            <button type="button" class="btn-cert-verify" onclick="verifyPublicCertificate()">Verify</button>
+          </div>
+          <div id="verifyCertResult" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Health & Accreditation News Feed -->
+      <div class="card news-card">
+        <div class="news-header">
+          <div>
+            <h3 style="margin:0; font-size:16px;">🏥 Healthcare & Accreditation Updates</h3>
+            <small class="muted">NABH · NABL · MoHFW · FSSAI Live Feed</small>
+          </div>
+          <button type="button" class="btn-sm" onclick="loadPublicLanding()">↻ Refresh</button>
+        </div>
+        <div id="publicNewsList" class="news-list">
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED DASHBOARD -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="top-left">
+        <span class="brand-pill">UMBRELLA</span>
+        <span id="userGreeting" class="user-info"></span>
+      </div>
+      <div class="top-right">
+        <span id="dashClock" class="dash-clock"></span>
+        <span id="dashWeather" class="dash-weather">📍 Bengaluru</span>
+        <button type="button" class="btn-sm" id="dashGpsBtn" onclick="unlockUserLocation('dashboard')">📍 Share GPS</button>
+        <span id="gpsPill" class="pill">GPS: Default</span>
+        <button type="button" class="btn-ghost" onclick="toggleNotifDrawer()">🔔 <span id="notifCount">0</span></button>
+        <button type="button" class="btn-ghost" onclick="refreshAllData()">↻</button>
+        <button type="button" class="btn-danger-sm" onclick="logoutUser()">Logout</button>
+      </div>
+    </header>
+
+    <nav id="mainTabs" class="tabs-bar"></nav>
+    <main id="tabContent" class="main-container"></main>
+  </div>
+
+  <!-- Notification Drawer -->
+  <div id="notifDrawer" class="drawer hidden">
+    <div class="drawer-head">
+      <strong>🔔 Live Notifications</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-sm" onclick="markAllRead()">Mark Read</button>
+        <button type="button" class="btn-sm" onclick="toggleNotifDrawer()">✕</button>
+      </div>
+    </div>
+    <div id="notifList" class="drawer-body"></div>
+  </div>
+
+  <!-- Inside Portal Viewer Modal (Original feature preserved!) -->
+  <div id="portalViewer" class="viewer-overlay hidden">
+    <div class="viewer-bar">
+      <button type="button" class="btn-ghost" style="color:#fff; border-color:#475569;" onclick="closePortalViewer()">← Back to Master Portal</button>
+      <strong id="viewerTitle"></strong>
+      <div class="viewer-actions" style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn-sm" onclick="copyViewerCred('id')">Copy ID</button>
+        <button type="button" class="btn-sm" onclick="copyViewerCred('pass')">Copy Pass</button>
+        <button type="button" class="btn-sm" onclick="reloadViewer()">↻</button>
+        <a id="viewerExtLink" target="_blank" class="btn-sm">New Tab ↗</a>
+      </div>
+    </div>
+    <iframe id="viewerFrame" src="" frameborder="0"></iframe>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+  <script src="analytics-engine.js"></script>
+  <script src="complaint-engine.js"></script>
+  <script src="training-roster-engine.js"></script>
+</body>
+</html>
