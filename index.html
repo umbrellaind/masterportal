@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Umbrella Master Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-badge">UMBRELLA</div>
+      <h2>Master Portal</h2>
+      <p class="muted">Apne 10-digit mobile number aur password se sign in karein.</p>
+      <input id="loginMobile" type="tel" maxlength="10" placeholder="10-Digit Mobile Number" />
+      <input id="loginPassword" type="password" placeholder="Password" />
+      <button id="loginBtn" class="btn-primary" onclick="handleLogin()">Sign In</button>
+      <div id="loginMsg" class="msg-err"></div>
+    </div>
+  </div>
+
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="top-left">
+        <span class="brand-pill">UMBRELLA</span>
+        <span id="userGreeting" class="user-info"></span>
+      </div>
+      <div class="top-right">
+        <span id="gpsPill" class="pill">GPS: Checking</span>
+        <button class="btn-ghost" onclick="toggleNotifDrawer()">🔔 <span id="notifCount">0</span></button>
+        <button class="btn-ghost" onclick="refreshAllData()">↻</button>
+        <button class="btn-danger-sm" onclick="logoutUser()">Logout</button>
+      </div>
+    </header>
+
+    <nav id="mainTabs" class="tabs-bar"></nav>
+    <main id="tabContent" class="main-container"></main>
+  </div>
+
+  <div id="notifDrawer" class="drawer hidden">
+    <div class="drawer-head">
+      <strong>Notifications</strong>
+      <button onclick="markAllRead()">Mark Read</button>
+      <button onclick="toggleNotifDrawer()">✕</button>
+    </div>
+    <div id="notifList" class="drawer-body"></div>
+  </div>
+
+  <div id="portalViewer" class="viewer-overlay hidden">
+    <div class="viewer-bar">
+      <button class="btn-ghost" onclick="closePortalViewer()">← Back to Master Portal</button>
+      <strong id="viewerTitle"></strong>
+      <div class="viewer-actions">
+        <button class="btn-sm" onclick="copyViewerCred('id')">Copy ID</button>
+        <button class="btn-sm" onclick="copyViewerCred('pass')">Copy Pass</button>
+        <button class="btn-sm" onclick="reloadViewer()">↻</button>
+        <a id="viewerExtLink" target="_blank" class="btn-sm">New Tab ↗</a>
+      </div>
+    </div>
+    <iframe id="viewerFrame" src="" frameborder="0"></iframe>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+  <script src="analytics-engine.js"></script>
+  <script src="complaint-engine.js"></script>
+  <script src="training-roster-engine.js"></script>
+</body>
+</html>
