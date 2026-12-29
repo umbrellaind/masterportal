@@ -1,4 +1,4 @@
-/* Umbrella Master Portal — Full style.css (Table fit + Sticky Actions fix) */
+/* Umbrella Master Portal — Full style.css (Complaint Desk Column Fix + Business Analytics Restored) */
 :root {
   --brand: #b91c1c;
   --brand-dark: #991b1b;
@@ -206,6 +206,14 @@ textarea {
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn-sm:hover {
+  background: #f8fafc;
 }
 
 .btn-ghost {
@@ -376,10 +384,120 @@ textarea {
 
 .main-container {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1480px;
   margin: 14px auto;
   padding: 0 14px 36px;
   min-width: 0;
+}
+
+/* =========================================================================
+   BUSINESS ANALYTICS (KPI Cards, Filter Bar & Table — Restored)
+   ========================================================================= */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.kpi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.kpi-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--dark);
+  margin-top: 4px;
+}
+
+.kpi-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.filter-bar input,
+.filter-bar select {
+  width: auto;
+  min-width: 165px;
+  flex: 1 1 165px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.filter-bar .btn-sm {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.data-table th {
+  background: #f8fafc;
+  font-weight: 800;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.data-table tr:hover td {
+  background: #f8fafc;
+}
+
+.badge-warn,
+.alert-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-top: 3px;
 }
 
 /* Portals Grid */
@@ -409,14 +527,15 @@ textarea {
   border-radius: 8px;
 }
 
-/* Complaint Desk Table: Fit inside viewport + Sticky Actions */
+/* =========================================================================
+   COMPLAINT DESK TABLE — Compact Sel / Date / Priority + Wide Updates
+   ========================================================================= */
 .excel-wrap {
   display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
-  overflow-y: visible;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
@@ -424,7 +543,7 @@ textarea {
 
 .excel-table {
   width: 100%;
-  min-width: 1060px;
+  min-width: 1020px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -448,13 +567,60 @@ textarea {
   color: #334155;
 }
 
+/* 1. Sel (compact) */
+.excel-table th:nth-child(1),
+.excel-table td:nth-child(1) {
+  width: 42px;
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.excel-table td:nth-child(1) input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 2px auto 0;
+}
+
+/* 2. Date & Time (compact) */
+.excel-table th:nth-child(2),
+.excel-table td:nth-child(2) {
+  width: 132px;
+  font-size: 11.5px;
+}
+
+/* 3. Priority (compact) */
+.excel-table th:nth-child(3),
+.excel-table td:nth-child(3) {
+  width: 92px;
+  padding: 8px 5px;
+}
+
+/* 4. Complaint (#Code) */
+.excel-table th:nth-child(4),
+.excel-table td:nth-child(4) {
+  width: 22%;
+}
+
+/* 5. Latest Update */
+.excel-table th:nth-child(5),
+.excel-table td:nth-child(5) {
+  width: 24%;
+}
+
+/* 6. Older Updates (Scroll) — gets remaining wide space */
+.excel-table th:nth-child(6),
+.excel-table td:nth-child(6) {
+  width: 24%;
+}
+
+/* 7. Actions (sticky right) */
 .excel-table th:last-child,
 .excel-table td:last-child {
   position: sticky;
   right: 0;
   z-index: 4;
-  width: 124px;
-  min-width: 124px;
+  width: 112px;
+  min-width: 112px;
   background: #fff;
   box-shadow: -4px 0 8px rgba(15, 23, 42, 0.06);
 }
@@ -476,7 +642,7 @@ textarea {
 }
 
 .older-updates-box > * {
-  flex: 0 0 240px;
+  flex: 0 0 230px;
   white-space: normal;
 }
 
