@@ -509,7 +509,10 @@ function switchTab(tabId) {
   else if (tabId === 'complaints') loadComplaintsTab();
   else if (tabId === 'portals') renderPortalsTab();
   else if (tabId === 'training') loadTrainingTab();
-  else if (tabId === 'roster') loadRosterTab();
+  else if (tabId === 'roster') {
+    if (typeof loadCalendarHybridTab === 'function') loadCalendarHybridTab();
+    else if (typeof loadRosterTab === 'function') loadRosterTab();
+  }
 }
 
 function renderPortalsTab() {
