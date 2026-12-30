@@ -1,7 +1,7 @@
 // =========================================================================
-// UMBRELLA MASTER PORTAL — DATE-WISE QUERY & COMPLAINT DESK (v4 FULL)
+// UMBRELLA MASTER PORTAL — DATE-WISE QUERY & COMPLAINT DESK (v4.1 FULL)
 // Features:
-//   - Mobile Number input in Raise New Query / Complaint (no schema change)
+//   - Mobile Number + Link/Reference URL in Raise New Query / Complaint
 //   - Desktop table clean (no duplicate mobile cards below table)
 //   - Yesterday / Today / Tomorrow strip + Date picker + All (count)
 //   - Cumulative counts + Select All Pending + A4 Landscape PDF export
@@ -54,6 +54,13 @@ function cmpKey_(it) {
 
 function cmpCleanMob_(v) {
   return String(v || '').replace(/\D/g, '').slice(-10);
+}
+
+function cmpNormalizeUrl_(v) {
+  const s = String(v || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  return 'https://' + s;
 }
 
 async function loadComplaintsTab() {
@@ -111,15 +118,17 @@ function cmpPickNewTags() {
 async function cmpCreateComplaint() {
   const topicRaw = (document.getElementById('cmpNewTopic')?.value || '').trim();
   const callerMob = cmpCleanMob_(document.getElementById('cmpNewMobile')?.value || '');
+  const linkRaw = cmpNormalizeUrl_(document.getElementById('cmpNewLink')?.value || '');
   const status = document.getElementById('cmpNewStatus')?.value || 'YELLOW';
   const followUpDate = (document.getElementById('cmpNewFollowUp')?.value || '').trim();
-  const summary = (document.getElementById('cmpNewSummary')?.value || '').trim();
+  const summaryRaw = (document.getElementById('cmpNewSummary')?.value || '').trim();
 
-  if (!topicRaw && !summary) {
-    return showToast('Hospital / Topic ya Issue details likhein');
+  if (!topicRaw && !summaryRaw && !linkRaw) {
+    return showToast('Hospital / Topic, Link ya Issue details likhein');
   }
 
   const finalTopic = callerMob ? `${topicRaw || 'Query'} (${callerMob})` : topicRaw;
+  const finalSummary = [summaryRaw, linkRaw ? `Link: ${linkRaw}` : ''].filter(Boolean).join('\n');
 
   const res = await apiCall({
     action: 'createComplaint',
@@ -127,7 +136,7 @@ async function cmpCreateComplaint() {
     userName: STATE.user.name,
     role: STATE.user.role,
     topic: finalTopic,
-    summary,
+    summary: finalSummary,
     status,
     followUpDate,
     taggedMobiles: CMP_STATE.pendingTagMobs.join(',')
@@ -224,6 +233,16 @@ function cmpFilteredItems_() {
   return { todayItems, backlogItems, allFiltered: base };
 }
 
+function cmpRenderSummaryWithLinks_(text) {
+  const raw = String(text || '');
+  const urlMatch = raw.match(/(https?:\/\/[^\s]+)/i);
+  if (!urlMatch) return cmpEsc_(raw);
+  const safeUrl = cmpEsc_(urlMatch[1]);
+  const before = cmpEsc_(raw.slice(0, urlMatch.index));
+  const after = cmpEsc_(raw.slice(urlMatch.index + urlMatch[1].length));
+  return `${before}<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:#b91c1c; font-weight:700; text-decoration:underline;">Open Link ↗</a>${after}`;
+}
+
 function cmpRenderRow_(it) {
   const key = cmpKey_(it);
   const checked = CMP_STATE.selectedKeys.has(key) ? 'checked' : '';
@@ -236,7 +255,7 @@ function cmpRenderRow_(it) {
     ? `<div class="older-updates-box">${older.map(u => `
         <div style="border:1px solid #e2e8f0; border-radius:7px; padding:6px 8px; background:#f8fafc; font-size:11.5px;">
           <div style="font-weight:800; color:#475569; margin-bottom:2px;">Update_${cmpEsc_(u.order)}</div>
-          <div>${cmpEsc_(u.text)}</div>
+          <div>${cmpRenderSummaryWithLinks_(u.text)}</div>
         </div>
       `).join('')}</div>`
     : '<span class="muted">—</span>';
@@ -256,7 +275,7 @@ function cmpRenderRow_(it) {
       </td>
       <td>
         <div><b>${cmpEsc_(it.code)}</b> · <b>${cmpEsc_(it.topic)}</b></div>
-        ${it.summary ? `<div style="margin-top:3px; color:#334155;">${cmpEsc_(it.summary)}</div>` : ''}
+        ${it.summary ? `<div style="margin-top:3px; color:#334155;">${cmpRenderSummaryWithLinks_(it.summary)}</div>` : ''}
         <div class="muted" style="font-size:11px; margin-top:3px;">By: ${cmpEsc_(it.createdByName || '—')}</div>
         ${taggedTxt ? `<div class="muted" style="font-size:10.5px;">Tagged: ${cmpEsc_(taggedTxt)}</div>` : ''}
       </td>
@@ -264,7 +283,7 @@ function cmpRenderRow_(it) {
         ${latest
           ? `<div style="border:1px solid #fecaca; background:#fff5f5; border-radius:7px; padding:6px 8px; font-size:11.5px;">
                <div style="font-weight:800; color:#991b1b; margin-bottom:2px;">LATEST UPDATE</div>
-               <div>${cmpEsc_(latest.text)}</div>
+               <div>${cmpRenderSummaryWithLinks_(latest.text)}</div>
              </div>`
           : `<div style="border:1px solid #fecaca; background:#fff5f5; border-radius:7px; padding:6px 8px; font-size:11.5px;">
                <div style="font-weight:800; color:#991b1b;">LATEST UPDATE</div>
@@ -335,7 +354,7 @@ function renderComplaintsDesk_() {
     </div>
 
     <div class="filter-bar">
-      <input placeholder="Search #Code, hospital, mobile, issue, staff..." value="${cmpEsc_(CMP_STATE.searchQuery)}" oninput="CMP_STATE.searchQuery=this.value; renderComplaintsDesk_()" />
+      <input placeholder="Search #Code, hospital, mobile, link, issue, staff..." value="${cmpEsc_(CMP_STATE.searchQuery)}" oninput="CMP_STATE.searchQuery=this.value; renderComplaintsDesk_()" />
       <select onchange="CMP_STATE.statusFilter=this.value; renderComplaintsDesk_()">
         <option value="ALL" ${CMP_STATE.statusFilter === 'ALL' ? 'selected' : ''}>All Status</option>
         <option value="RED" ${CMP_STATE.statusFilter === 'RED' ? 'selected' : ''}>RED Only</option>
@@ -358,6 +377,7 @@ function renderComplaintsDesk_() {
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
         <input id="cmpNewTopic" placeholder="Hospital / Client / Topic" />
         <input id="cmpNewMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Party / Caller Mobile (10-digit)" />
+        <input id="cmpNewLink" type="url" placeholder="Link / Reference URL (Optional)" />
         <select id="cmpNewStatus">
           <option value="YELLOW">YELLOW (Normal / In Progress)</option>
           <option value="RED">RED (Urgent / Escalated)</option>
