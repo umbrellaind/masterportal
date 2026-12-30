@@ -1,4 +1,4 @@
-/* Umbrella Master Portal — Full style.css (v2 Clean) */
+/* Umbrella Master Portal — Full style.css (v3 Final: Analytics Hospital Fix + Complaint Desk Clean) */
 :root {
   --brand: #b91c1c;
   --brand-dark: #991b1b;
@@ -391,7 +391,7 @@ input[type="radio"] {
 
 .main-container {
   width: 100%;
-  max-width: 1480px;
+  max-width: 1520px;
   margin: 14px auto;
   padding: 0 14px 36px;
   min-width: 0;
@@ -470,7 +470,8 @@ input[type="radio"] {
 
 .data-table {
   width: 100%;
-  min-width: 820px;
+  min-width: 960px;
+  table-layout: auto;
   border-collapse: collapse;
   font-size: 13px;
 }
@@ -481,12 +482,16 @@ input[type="radio"] {
   border-bottom: 1px solid #e2e8f0;
   text-align: left;
   vertical-align: top;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .data-table th:first-child,
 .data-table td:first-child {
-  min-width: 230px;
-  white-space: normal;
+  width: 280px;
+  min-width: 260px;
+  max-width: 340px;
 }
 
 .data-table th {
@@ -510,6 +515,9 @@ input[type="radio"] {
   padding: 2px 6px;
   border-radius: 6px;
   margin-top: 3px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 /* Portals Grid */
@@ -553,7 +561,7 @@ input[type="radio"] {
 
 .excel-table {
   width: 100%;
-  min-width: 1040px;
+  min-width: 1080px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -616,8 +624,8 @@ input[type="radio"] {
   position: sticky;
   right: 0;
   z-index: 4;
-  width: 112px;
-  min-width: 112px;
+  width: 116px;
+  min-width: 116px;
   background: #fff;
   box-shadow: -4px 0 8px rgba(15, 23, 42, 0.06);
 }
@@ -642,7 +650,9 @@ input[type="radio"] {
   white-space: normal;
 }
 
-.mobile-cards {
+.mobile-cards,
+.cmp-mobile-list,
+.m-cards {
   display: none;
 }
 
@@ -821,7 +831,9 @@ input[type="radio"] {
   .excel-wrap {
     display: none;
   }
-  .mobile-cards {
+  .mobile-cards,
+  .cmp-mobile-list,
+  .m-cards {
     display: block;
   }
 }
