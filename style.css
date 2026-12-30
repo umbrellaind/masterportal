@@ -1,4 +1,4 @@
-/* Umbrella Master Portal — Full style.css (v3 Final: Analytics Hospital Fix + Complaint Desk Clean) */
+/* Umbrella Master Portal — Full style.css (v4 Final: Smart Column Widths for BOTH Analytics & Complaint Desk) */
 :root {
   --brand: #b91c1c;
   --brand-dark: #991b1b;
@@ -460,24 +460,33 @@ input[type="radio"] {
   padding: 7px 12px;
 }
 
-.table-wrap {
+.table-wrap,
+.excel-wrap {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
-  background: #fff;
   border: 1px solid var(--line);
   border-radius: 10px;
+  background: #fff;
 }
 
-.data-table {
+/* Default table rules (Works cleanly for Business Analytics) */
+.data-table,
+.excel-table {
   width: 100%;
   min-width: 960px;
   table-layout: auto;
-  border-collapse: collapse;
-  font-size: 13px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12.5px;
 }
 
 .data-table th,
-.data-table td {
+.data-table td,
+.excel-table th,
+.excel-table td {
   padding: 9px 10px;
   border-bottom: 1px solid #e2e8f0;
   text-align: left;
@@ -487,14 +496,8 @@ input[type="radio"] {
   overflow-wrap: normal;
 }
 
-.data-table th:first-child,
-.data-table td:first-child {
-  width: 280px;
-  min-width: 260px;
-  max-width: 340px;
-}
-
-.data-table th {
+.data-table th,
+.excel-table th {
   background: #f8fafc;
   font-weight: 800;
   color: #334155;
@@ -503,6 +506,106 @@ input[type="radio"] {
 
 .data-table tr:hover td {
   background: #f8fafc;
+}
+
+/* Business Analytics Hospital Column — ALWAYS WIDE when no checkbox in row */
+.data-table th:first-child,
+.data-table td:first-child,
+.excel-table:not(:has(input[type="checkbox"])) th:first-child,
+.excel-table:not(:has(input[type="checkbox"])) td:first-child {
+  width: 280px !important;
+  min-width: 250px !important;
+  max-width: 340px !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+/* =========================================================================
+   COMPLAINT DESK ONLY (Tables that have checkboxes in Column 1)
+   ========================================================================= */
+.excel-table:has(input[type="checkbox"]) {
+  min-width: 1080px;
+  table-layout: fixed;
+}
+
+.excel-table:has(input[type="checkbox"]) th,
+.excel-table:has(input[type="checkbox"]) td {
+  min-width: 0;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.excel-table:has(input[type="checkbox"]) th:nth-child(1),
+.excel-table:has(input[type="checkbox"]) td:nth-child(1) {
+  width: 44px;
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.excel-table:has(input[type="checkbox"]) th:nth-child(2),
+.excel-table:has(input[type="checkbox"]) td:nth-child(2) {
+  width: 132px;
+  font-size: 11.5px;
+}
+
+.excel-table:has(input[type="checkbox"]) th:nth-child(3),
+.excel-table:has(input[type="checkbox"]) td:nth-child(3) {
+  width: 92px;
+  padding: 8px 5px;
+}
+
+.excel-table:has(input[type="checkbox"]) th:nth-child(4),
+.excel-table:has(input[type="checkbox"]) td:nth-child(4) {
+  width: 22%;
+}
+
+.excel-table:has(input[type="checkbox"]) th:nth-child(5),
+.excel-table:has(input[type="checkbox"]) td:nth-child(5) {
+  width: 23%;
+}
+
+.excel-table:has(input[type="checkbox"]) th:nth-child(6),
+.excel-table:has(input[type="checkbox"]) td:nth-child(6) {
+  width: 25%;
+}
+
+.excel-table:has(input[type="checkbox"]) th:last-child,
+.excel-table:has(input[type="checkbox"]) td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  width: 116px;
+  min-width: 116px;
+  background: #fff;
+  box-shadow: -4px 0 8px rgba(15, 23, 42, 0.06);
+}
+
+.excel-table:has(input[type="checkbox"]) th:last-child {
+  background: #f8fafc;
+  z-index: 5;
+}
+
+.older-updates-box {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+}
+
+.older-updates-box > * {
+  flex: 0 0 230px;
+  white-space: normal;
+}
+
+.mobile-cards,
+.cmp-mobile-list,
+.m-cards {
+  display: none;
 }
 
 .badge-warn,
@@ -545,115 +648,6 @@ input[type="radio"] {
   background: #f8fafc;
   padding: 6px 8px;
   border-radius: 8px;
-}
-
-/* Complaint Desk Table */
-.excel-wrap {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-}
-
-.excel-table {
-  width: 100%;
-  min-width: 1080px;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 12.5px;
-}
-
-.excel-table th,
-.excel-table td {
-  min-width: 0;
-  padding: 8px;
-  border-bottom: 1px solid #e2e8f0;
-  text-align: left;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.excel-table th {
-  background: #f8fafc;
-  font-weight: 800;
-  color: #334155;
-}
-
-.excel-table th:nth-child(1),
-.excel-table td:nth-child(1) {
-  width: 44px;
-  text-align: center;
-  padding: 8px 4px;
-}
-
-.excel-table th:nth-child(2),
-.excel-table td:nth-child(2) {
-  width: 132px;
-  font-size: 11.5px;
-}
-
-.excel-table th:nth-child(3),
-.excel-table td:nth-child(3) {
-  width: 92px;
-  padding: 8px 5px;
-}
-
-.excel-table th:nth-child(4),
-.excel-table td:nth-child(4) {
-  width: 22%;
-}
-
-.excel-table th:nth-child(5),
-.excel-table td:nth-child(5) {
-  width: 23%;
-}
-
-.excel-table th:nth-child(6),
-.excel-table td:nth-child(6) {
-  width: 25%;
-}
-
-.excel-table th:last-child,
-.excel-table td:last-child {
-  position: sticky;
-  right: 0;
-  z-index: 4;
-  width: 116px;
-  min-width: 116px;
-  background: #fff;
-  box-shadow: -4px 0 8px rgba(15, 23, 42, 0.06);
-}
-
-.excel-table th:last-child {
-  background: #f8fafc;
-  z-index: 5;
-}
-
-.older-updates-box {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 4px;
-}
-
-.older-updates-box > * {
-  flex: 0 0 230px;
-  white-space: normal;
-}
-
-.mobile-cards,
-.cmp-mobile-list,
-.m-cards {
-  display: none;
 }
 
 .cmp-badge {
